@@ -11,6 +11,8 @@ class LoadedDocument:
     pages: int
     metadata: dict
     source: any
+    page_contents: dict
+    extractions: dict
 
 class PDFLoader:
     def load(self, source) -> LoadedDocument:
@@ -25,7 +27,9 @@ class PDFLoader:
                 handler=pdf,
                 pages=pages_count,
                 metadata={"producer": pdf.metadata},
-                source=source
+                source=source,
+                page_contents = {},
+                extractions = {}
 
             )
             logger.info(f"PDF caricato con successo: {pages_count} pagine")

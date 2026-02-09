@@ -16,6 +16,7 @@ dependencies = [
     "pdfplumber",
     "pillow",
     "pymupdf",
+    "pypdf>=6.7.0",
     "pyyaml",
 ]
 

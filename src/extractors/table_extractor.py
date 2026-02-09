@@ -1,14 +1,3 @@
-"""
-Estrazione tabelle da PDF tramite pdfplumber - VERSIONE MIGLIORATA.
-Miglioramenti principali:
-- Multi-strategy extraction (lines, text, explicit)
-- Rilevamento automatico orientamento tabelle
-- Merge intelligente celle
-- Header detection migliorata con pattern comuni
-- Gestione tabelle multi-pagina
-- Pulizia dati avanzata (formattazione numeri, date, valute)
-- Validazione qualità tabelle estratte
-"""
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -81,23 +70,7 @@ class TablesExtractor:
         merge_continuation_tables: bool = True,
         quality_threshold: float = 0.3,
     ) -> Dict[str, Any]:
-        """
-        Estrae tutte le tabelle dal PDF con algoritmi migliorati.
-
-        Args:
-            min_rows: numero minimo di righe (dopo pulizia)
-            min_cells_per_row: numero minimo di celle non vuote per riga
-            min_columns: numero minimo di colonne
-            table_settings: override impostazioni pdfplumber
-            save_csv: se True salva ogni tabella in CSV
-            output_dir: cartella per i CSV
-            use_multi_strategy: usa strategie multiple di estrazione
-            merge_continuation_tables: unisce tabelle che continuano tra pagine
-            quality_threshold: soglia qualità minima (0-1)
-
-        Returns:
-            Dict con "tables", "count", "dataframes", "quality_scores"
-        """
+        
         pdf = self.document.handler
         output_dir = output_dir or Path("data/tables_extracted")
         if save_csv:
@@ -167,9 +140,8 @@ class TablesExtractor:
                 logger.debug("Salvato %s (qualità: %.2f)", path, quality)
 
         logger.info(
-            "Estratte %s tabelle dal PDF (qualità media: %.2f)",
+            "Estratte %s tabelle dal PDF.",
             len(filtered_tables),
-            sum(quality_scores) / len(quality_scores) if quality_scores else 0
         )
         
         return {

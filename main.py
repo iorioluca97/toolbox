@@ -9,8 +9,7 @@ def main():
     logger.info("=" * 60)
     
     source = "test.pdf"
-    logger.info(f"Source: {source}")
-    
+        
     try:
         doc_type = detect(source)
         logger.info(f"Tipo documento rilevato: {doc_type}")

@@ -24,6 +24,7 @@ class TextExtractor:
         }
         
         try:
+            page_contents = {}
             for i, page in enumerate(self.content.pages):
                 logger.debug(f"Elaborazione pagina {i + 1}/{self.source.pages}")
                 full_text = ""
@@ -36,11 +37,11 @@ class TextExtractor:
                 
                 for word in words:
                     full_text += word["text"] + " "
-                full_text += "\n"
+                page_contents[i] = full_text
                 
                 extractions["extractions"].append(words)
 
-            extractions["full_text"] = full_text
+            extractions["page_contents"] = page_contents
             extractions["pages_count"] = self.source.pages
             extractions["metadata"] = self.source.metadata
             
@@ -49,7 +50,15 @@ class TextExtractor:
             total_words_log = 'parole totali' if total_words > 1 else 'parola totale'
             pages_log = 'pagine' if self.source.pages > 1 else 'pagina'
             logger.info(f"Estrazione completata: {total_words} {total_words_log} da {self.source.pages} {pages_log}")
-            return extractions
+            return LoadedDocument(
+                type=self.source.type,
+                handler=self.source.handler,
+                pages=extractions["pages_count"],
+                metadata=self.source.metadata,
+                source=self.source.source,
+                page_contents = extractions["page_contents"],
+                extractions = extractions["extractions"]
+            )
         except Exception as e:
             logger.exception("Errore durante l'estrazione del testo")
             raise

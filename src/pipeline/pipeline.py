@@ -2,13 +2,14 @@ from src.loaders.pdf_loader import PDFLoader
 from src.extractors.text_extractor import TextExtractor
 from src.extractors.table_extractor import TablesExtractor
 from src.extractors.image_extractor import ImageExtractor
+from src.extractors.toc_extractor import TocExtractor
 from src.logger import get_logger
 
 logger = get_logger("pipeline")
 
 # tipo documento -> (loader_class, [extractor_classes])
 PIPELINE_REGISTRY = {
-    "pdf": (PDFLoader, [TextExtractor, TablesExtractor, ImageExtractor]),
+    "pdf": (PDFLoader, [TextExtractor, TocExtractor, TablesExtractor, ImageExtractor]),
 }
 
 
@@ -19,9 +20,8 @@ class Pipeline:
         logger.debug(f"Pipeline inizializzata con loader={loader.__class__.__name__}, extractors={[e.__name__ for e in extractors]}")
 
     def run(self, source):
-        logger.info(f"Avvio pipeline per source: {source}")
         # 1. load
-        logger.debug("Fase 1: Caricamento documento")
+        logger.info("Fase 1: Caricamento documento")
         document = self.loader.load(source)
         logger.info(f"Documento caricato: tipo={document.type}, pagine={document.pages}")
 
@@ -30,7 +30,7 @@ class Pipeline:
         results = {}
         for extractor_cls in self.extractors:
             logger.debug(f"Esecuzione extractor: {extractor_cls.__name__}")
-            extractor = extractor_cls(document)
+            extractor = extractor_cls(document, results)
             results[extractor.name] = extractor.extract()
             logger.debug(f"Extractor {extractor.name} completato")
 

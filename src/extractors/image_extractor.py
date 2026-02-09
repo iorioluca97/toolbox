@@ -20,13 +20,6 @@ class ImageExtractor:
 
 
     def extract(self):
-        """
-        Given raw bytes, extracts images from the document.
-        Args:
-            raw_bytes (bytes): The raw bytes of the document.
-        Returns:
-            List[bytes]: A list of bytes representing the extracted images.
-        """
         images = []
         try:
             for page_num, page in enumerate(self.fitz_content):
@@ -35,6 +28,11 @@ class ImageExtractor:
                 for img_dict in page_images:
                     img_path = self._save_image(img_dict)
                     img_dict["saved_path"] = img_path
+                    
+            logger.info(
+                "Estratte %s immagini dal PDF.",
+                len(images),
+            )
         except Exception as e:
             logger.error(f"Error extracting images: {str(e)}")
             return []
@@ -44,17 +42,6 @@ class ImageExtractor:
         return images
 
     def _process_page_images(self, doc, page, page_num: int) -> List[Dict]:
-            '''
-            Process all images in a single page.
-
-            Args:
-                doc: The PyMuPDF document object.
-                page: The page object.
-                page_num (int): The page number.
-
-            Returns:
-                List[Dict]: A list of dictionaries containing image metadata.
-            '''
             page_images = []
             loaded_page = doc.load_page(page_num)
             page_dims = loaded_page.get_text("dict")
@@ -74,17 +61,6 @@ class ImageExtractor:
     def _extract_single_image(
             self, doc, img_info, page_num: int, img_idx: int, page_area: float, page
         ) -> Optional[Dict]:
-            """
-            Extract and process a single image if it meets criteria.
-
-            Args:
-                doc: The PyMuPDF document object.
-                img_info: The image information dictionary.
-                page_num (int): The page number.
-                img_idx (int): The image index.
-                page_area (float): The area of the page.
-                page: The page object.
-            """
             try:
                 xref = img_info["xref"]
                 if xref == 0:
@@ -120,17 +96,8 @@ class ImageExtractor:
                 )
                 return None
     
-    def _is_all_black(self, img_bytes: bytes, threshold: float = 0.98) -> bool:
-        """
-        Check if an image is all black or mostly black.
-
-        Args:
-            img_bytes (bytes): The image content in bytes.
-            threshold (float): The threshold for determining if the image is black.
-
-        Returns:
-            True if the image is (mostly) black.
-        """
+    def _is_all_black(
+        self, img_bytes: bytes, threshold: float = 0.98) -> bool:
         with Image.open(io.BytesIO(img_bytes)) as img:
             img = img.convert("L")  # Convert to grayscale
             pixels = list(img.getdata())
@@ -151,22 +118,6 @@ class ImageExtractor:
         header_pct: float = 0.1,
         footer_pct: float = 0.1,
         ) -> bool:
-            """
-            Check if image area is greater than the threshold percentage of the page area
-            and is not in the header/footer zones.
-
-            Args:
-                image_area: Area of the image.
-                page_area: Area of the page.
-                page: The page object.
-                bbox: Bounding box of the image.
-                percentage_threshold: Percentage threshold for image size.
-                header_pct: Percentage of the page height for header zone.
-                footer_pct: Percentage of the page height for footer zone.
-
-            Returns:
-                True if the image is valid (size and position).
-            """
             threshold = page_area * percentage_threshold
             is_bigger_enough = image_area >= threshold
 
@@ -181,16 +132,6 @@ class ImageExtractor:
 
 
     def _save_image(self, image_dict: Dict, output_dir: str = "data/images_extracted") -> str:
-        """
-        Save a single image to the filesystem.
-
-        Args:
-            image_dict (Dict): The image dictionary returned by _extract_single_image.
-            output_dir (str): Folder where to save the images.
-
-        Returns:
-            str: Full path of the saved image.
-        """
         os.makedirs(output_dir, exist_ok=True)
         filename = image_dict["filename"]
         path = os.path.join(output_dir, filename)
